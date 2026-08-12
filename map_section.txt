@@ -1,0 +1,212 @@
+
+      {/* --- GLOBAL INFRASTRUCTURE MESH SECTION --- */}
+      <section id="global-mesh-section" className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-24 border-t border-zinc-200/60 flex flex-col items-center">
+        
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mb-16">
+          <span className="font-mono text-[10px] text-orange-600 uppercase tracking-widest font-bold block mb-3">
+            Distributed Telemetry
+          </span>
+          <h2 className="text-zinc-900 font-sans text-3xl sm:text-4xl md:text-[45px] font-light tracking-tight leading-tight">
+            Global Infrastructure Mesh
+          </h2>
+          <p className="mt-4 text-sm sm:text-base text-zinc-600 font-light leading-relaxed">
+            Monitor state synchronization, transaction latencies, and threat-mapping protocols across our secure node coordinates.
+          </p>
+        </div>
+
+        {/* 2-Column Desktop Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 w-full max-w-5xl items-stretch">
+          
+          {/* Column 1: Stylized Node Link Map (lg:col-span-7) */}
+          <div className="lg:col-span-7 relative flex flex-col">
+            {/* Ambient light orange glow beneath the Intercontinental Links card */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
+              <div className="w-[92%] h-[92%] bg-gradient-to-r from-orange-500/35 to-amber-500/35 blur-3xl rounded-full opacity-90" />
+            </div>
+            <div className="w-full h-full rounded-3xl bg-white/10 backdrop-blur-xl border border-zinc-200/60 p-6 md:p-8 flex flex-col justify-between relative overflow-hidden group shadow-[0_20px_50px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.7)] flex-grow z-10">
+              
+              <div className="absolute inset-0 bg-[linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:20px_20px] opacity-[0.35] pointer-events-none" />
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 relative z-10 gap-4">
+              <span className="text-xs font-mono text-zinc-600 uppercase tracking-wider flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-orange-500 animate-spin-slow" />
+                Intercontinental Links
+              </span>
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={() => setMapViewMode(prev => prev === "standard" ? "heatmap" : "standard")}
+                  className="flex items-center gap-2 bg-white/10 hover:bg-white/80 transition-colors px-3 py-1.5 rounded-full border border-zinc-200/60 shadow-sm"
+                >
+                  <div className={`w-2 h-2 rounded-full ${mapViewMode === 'heatmap' ? 'bg-orange-500' : 'bg-zinc-300'}`} />
+                  <span className="text-[10px] font-mono text-zinc-600 uppercase font-semibold">Load Density Heatmap</span>
+                </button>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase hidden sm:inline-block">
+                  Active Nodes: {globalNodesList.length} / {globalNodesList.length}
+                </span>
+              </div>
+            </div>
+
+            {/* Interactive Hyper Realistic Satellite Map */}
+            <div className="relative w-full h-[350px] md:h-[450px] border border-zinc-200/60 rounded-2xl bg-zinc-50 flex items-center justify-center overflow-hidden shadow-inner z-10">
+              <MapContainer 
+                center={[35, 10]} 
+                zoom={2.5} 
+                scrollWheelZoom={true} 
+                style={{ height: '100%', width: '100%', zIndex: 10 }}
+                zoomControl={true}
+              >
+                <TileLayer
+                  url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+                  attribution='&copy; <a href="https://www.esri.com/">Esri</a>'
+                />
+                
+                {/* Connection Lines */}
+                {globalNodesList.map((node, i) => {
+                  const nextNode = globalNodesList[(i + 1) % globalNodesList.length];
+                  const isStandard = mapViewMode === "standard";
+                  
+                  let pathColor = isStandard
+                    ? (selectedNode === node.id || selectedNode === nextNode.id ? "#ea580c" : "#64748b")
+                    : getHeatmapColor(node.capacity);
+
+                  return (
+                    <Polyline 
+                      key={`poly-${node.id}`}
+                      positions={[[node.lat, node.lng], [nextNode.lat, nextNode.lng]]}
+                      color={pathColor}
+                      weight={selectedNode === node.id || selectedNode === nextNode.id ? 2.5 : 1.5}
+                      opacity={isStandard ? 0.7 : 0.9}
+                      dashArray={syncEnabled ? "none" : "5, 5"}
+                    />
+                  );
+                })}
+
+                {/* Nodes / Training Centers */}
+                {globalNodesList.map((node) => {
+                  const isSelected = selectedNode === node.id;
+                  const isStandard = mapViewMode === "standard";
+                  
+                  return (
+                    <Marker 
+                      key={node.id} 
+                      position={[node.lat, node.lng]}
+                      icon={customAppleIcon}
+                      eventHandlers={{
+                        click: () => setSelectedNode(node.id),
+                      }}
+                    >
+                      <Popup className="rounded-xl overflow-hidden font-sans border-0 shadow-lg">
+                        <div className="p-1">
+                          <p className="font-semibold text-zinc-900 mb-1">{node.name} Training Center</p>
+                          <p className="text-xs text-zinc-600 mb-2">{node.region}</p>
+                          <div className="flex justify-between items-center text-xs">
+                            <span className="text-zinc-500">Capacity</span>
+                            <span className={`font-medium ${isStandard ? 'text-zinc-900' : 'text-orange-600'}`}>{node.capacity}</span>
+                          </div>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  );
+                })}
+              </MapContainer>
+            </div>
+
+            {/* Quick selectors list */}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-6">
+              {globalNodesList.map((node) => {
+                const isSelected = selectedNode === node.id;
+                return (
+                  <div key={node.id} className="relative group/chip">
+                    {/* Glowing light orange backdrop for active or hovered chip */}
+                    <div className={`absolute inset-0 bg-gradient-to-tr from-orange-500/25 via-amber-400/20 to-transparent blur-md rounded-xl pointer-events-none select-none transition-opacity duration-300 ${
+                      isSelected ? "opacity-100" : "opacity-0 group-hover/chip:opacity-80"
+                    }`} />
+                    <button
+                      onClick={() => setSelectedNode(node.id)}
+                      className={`relative z-10 w-full py-2 px-1 rounded-xl font-mono text-[10px] text-center border transition-all duration-300 cursor-pointer ${
+                        isSelected 
+                          ? "bg-zinc-900 border-orange-500/50 text-white shadow-md shadow-orange-500/5" 
+                          : "bg-white/10 border-zinc-200/60 text-zinc-500 hover:text-zinc-800 hover:border-zinc-300"
+                      }`}
+                    >
+                      {node.name.split(" ")[0]}
+                    </button>
+                  </div>
+                );
+            })}
+            </div>
+          </div>
+        </div>
+
+          {/* Column 2: Node Telemetry Panel (lg:col-span-5) */}
+          <div className="lg:col-span-5 flex relative">
+            {/* Ambient light orange glow beneath the Active Telemetry Node card */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
+              <div className="w-[92%] h-[92%] bg-gradient-to-r from-orange-500/35 to-amber-500/35 blur-3xl rounded-full opacity-90" />
+            </div>
+            <div className="w-full flex relative z-10">
+              {globalNodesList.filter(n => n.id === selectedNode).map((node) => {
+              const currentPing = node.basePing + Math.round(latency * 0.4);
+              const isOptimizing = nodeOptimizing === node.id;
+
+              return (
+                <motion.div
+                  key={node.id}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="w-full rounded-3xl bg-white/10 backdrop-blur-xl border border-zinc-200/60 p-6 md:p-8 flex flex-col justify-between overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.7)] relative"
+                >
+                  {/* Dynamic glow corner */}
+                  <div className="absolute -top-12 -right-12 w-28 h-28 rounded-full bg-orange-500/5 blur-[35px]" />
+
+                  <div>
+                    {/* Header */}
+                    <div className="flex items-center justify-between border-b border-zinc-200/50 pb-4">
+                      <div>
+                        <span className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest block font-bold">
+                          Active Telemetry Node
+                        </span>
+                        <h4 className="font-sans text-xl font-normal text-zinc-900 mt-1">
+                          {node.name}
+                        </h4>
+                      </div>
+                      <div className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 px-2.5 py-1 rounded-full shadow-sm">
+                        <span className={`w-1.5 h-1.5 rounded-full ${isOptimizing ? "bg-amber-400 animate-spin" : "bg-emerald-500 animate-pulse"}`} />
+                        <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-600 font-semibold">
+                          {isOptimizing ? "Syncing" : "Active"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Stats List */}
+                    <div className="mt-6 flex flex-col gap-4">
+                      
+                      {/* Metric: Region */}
+                      <div className="flex justify-between items-center border-b border-zinc-100 pb-3">
+                        <span className="text-xs font-mono text-zinc-500">Region Scope</span>
+                        <span className="text-xs text-zinc-800 font-semibold">{node.region}</span>
+                      </div>
+
+                      {/* Metric: Responsive Ping Delay */}
+                      <div className="flex justify-between items-center border-b border-zinc-100 pb-3">
+                        <span className="text-xs font-mono text-zinc-500 flex items-center gap-1">
+                          <Network className="w-3.5 h-3.5 text-zinc-400" />
+                          Dynamic Ping Delay
+                        </span>
+                        <span className="text-xs text-emerald-600 font-mono font-bold">
+                          {currentPing} ms
+                        </span>
+                      </div>
+
+                      {/* Metric: Hash Verification */}
+                      <div className="flex justify-between items-center border-b border-zinc-100 pb-3">
+                        <span className="text-xs font-mono text-zinc-500">Node Load</span>
+                        <span className="text-xs text-zinc-800 font-mono font-semibold">{node.capacity}</span>
+                      </div>
+
+                      {/* Metric: Security Ledger Key */}
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <span className="text-xs font-mono text-zinc-500">Dynamic SHA-256 Signature</span>
+                        <span className="text-[10px] text-zinc-600 font-mono break-all bg-zinc-50/50 p-2.5 rounded-xl border border-zinc-200 select-all">

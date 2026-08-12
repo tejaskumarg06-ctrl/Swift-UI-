@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Sans", sans-serif;
+  --font-serif: "DM Sans", sans-serif;
+}
+
+@layer utilities {
+  @keyframes glowPulse {
+    0%, 100% {
+      box-shadow: 0 0 80px -10px rgba(249, 115, 22, 0.3), inset 0 1px 1px rgba(255, 255, 255, 1);
+    }
+    50% {
+      box-shadow: 0 0 120px 15px rgba(249, 115, 22, 0.6), inset 0 1px 1px rgba(255, 255, 255, 1);
+    }
+  }
+  .animate-glow-pulse {
+    animation: glowPulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@theme {
+  --animate-float-slow: floatSlow 9s ease-in-out infinite;
+  --animate-float-medium: floatMedium 7s ease-in-out infinite;
+  --animate-float-fast: floatFast 5s ease-in-out infinite;
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-12px, 16px) scale(1.05); }
+  }
+  @keyframes floatMedium {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(10px, -14px) scale(0.96); }
+  }
+  @keyframes floatFast {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-8px, -10px) scale(1.08); }
+  }
+}
+
+@layer components {
+  .hero-glass-blob {
+    background: rgba(255, 255, 255, 0.35);
+    background-blend-mode: overlay;
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: none;
+    box-shadow:
+      0 8px 24px rgba(234, 88, 12, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    position: absolute;
+    border-radius: 9999px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-glass-blob::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.4) 20%,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(255, 255, 255, 0.4) 80%,
+      rgba(255, 255, 255, 0.9) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
